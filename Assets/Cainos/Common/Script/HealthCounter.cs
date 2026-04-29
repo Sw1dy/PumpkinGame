@@ -1,16 +1,32 @@
+using TMPro;
 using UnityEngine;
 
 public class HealthCounter : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private TMP_Text healthText;
+
+    private void Start()
     {
-        
+        if (playerHealth == null)
+        {
+            playerHealth = FindFirstObjectByType<PlayerHealth>();
+        }
+
+        playerHealth.HealthChanged += UpdateHealthText;
+        UpdateHealthText(playerHealth.CurrentHealth, playerHealth.MaxHealth);
     }
 
-    // Update is called once per frame
-    void Update()
+    private void OnDestroy()
     {
-        
+        if (playerHealth != null)
+        {
+            playerHealth.HealthChanged -= UpdateHealthText;
+        }
+    }
+
+    private void UpdateHealthText(int currentHealth, int maxHealth)
+    {
+        healthText.text = "Health: " + currentHealth + " / " + maxHealth;
     }
 }
