@@ -27,6 +27,7 @@ public class CoinSpawner : MonoBehaviour
         }
 
         int clampedBigCoinsCount = Mathf.Clamp(bigCoinsCount, 0, spawnPoints.Length);
+        RegisterAvailableCoins(spawnPoints.Length, clampedBigCoinsCount);
 
         Transform[] shuffledPoints = (Transform[])spawnPoints.Clone();
         ShuffleArray(shuffledPoints);
@@ -39,6 +40,22 @@ public class CoinSpawner : MonoBehaviour
 
             Instantiate(prefabToSpawn, shuffledPoints[i].position, Quaternion.identity);
         }
+    }
+
+    private void RegisterAvailableCoins(int spawnPointCount, int clampedBigCoinsCount)
+    {
+        LevelCoinProgress progress = LevelCoinProgress.Instance;
+
+        if (progress == null)
+        {
+            return;
+        }
+
+        int regularCoinsCount = spawnPointCount - clampedBigCoinsCount;
+        int availableCoins = regularCoinsCount * Mathf.Max(0, coinPrefab.Value) +
+                             clampedBigCoinsCount * Mathf.Max(0, bigCoinPrefab.Value);
+
+        progress.RegisterAvailableCoins(availableCoins);
     }
 
     private void ShuffleArray(Transform[] array)

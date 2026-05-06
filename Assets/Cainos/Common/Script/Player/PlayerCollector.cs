@@ -8,6 +8,7 @@ public class PlayerCollector : MonoBehaviour
 
         if (collectible != null)
         {
+            LevelCoinProgress.Instance?.RegisterCollected(collectible);
             collectible.Collect();
         }
     }
