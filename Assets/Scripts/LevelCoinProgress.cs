@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -5,7 +6,6 @@ public class LevelCoinProgress : MonoBehaviour
 {
     public static LevelCoinProgress Instance { get; private set; }
 
-    [SerializeField, Range(0f, 1f)] private float completionRatio = 0.5f;
     [SerializeField] private bool logProgress = true;
 
     private readonly HashSet<int> collectedCollectibleIds = new HashSet<int>();
@@ -15,42 +15,10 @@ public class LevelCoinProgress : MonoBehaviour
 
     public int MaxCoins => maxCoins;
     public int CollectedCoins => collectedCoins;
+    public int RequiredCoins => maxCoins;
+    public bool IsLevelComplete => maxCoins > 0 && collectedCoins >= maxCoins;
 
-    public int RequiredCoins
-    {
-        get
-        {
-            if (maxCoins <= 0)
-            {
-                return 0;
-            }
-
-            if (completionRatio >= 1f)
-            {
-                return maxCoins;
-            }
-
-            return Mathf.Clamp(Mathf.FloorToInt(maxCoins * completionRatio) + 1, 1, maxCoins);
-        }
-    }
-
-    public bool IsLevelComplete
-    {
-        get
-        {
-            if (maxCoins <= 0)
-            {
-                return false;
-            }
-
-            if (completionRatio >= 1f)
-            {
-                return collectedCoins >= maxCoins;
-            }
-
-            return collectedCoins > maxCoins * completionRatio;
-        }
-    }
+    public event Action ProgressChanged;
 
     private void Awake()
     {
@@ -85,8 +53,10 @@ public class LevelCoinProgress : MonoBehaviour
 
         if (logProgress)
         {
-            Debug.Log($"Level coin target: {maxCoins}. Need more than half: {RequiredCoins}.");
+            Debug.Log($"Level coin target: {maxCoins}. Need: {RequiredCoins}.");
         }
+
+        ProgressChanged?.Invoke();
     }
 
     public void RegisterCollected(Collectible collectible)
@@ -109,5 +79,7 @@ public class LevelCoinProgress : MonoBehaviour
         {
             Debug.Log($"Level coin progress: {collectedCoins}/{maxCoins}. Need: {RequiredCoins}.");
         }
+
+        ProgressChanged?.Invoke();
     }
 }
